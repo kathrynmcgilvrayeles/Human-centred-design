@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generative AI Learning Activity</title>
+    <!-- Use Tailwind CSS for a modern, responsive layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Use a custom font for better aesthetics -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-pink: #e72582;
+            --brand-gray: #abb5bf;
+            --brand-dark-blue: #1f2a52;
+            --brand-cyan: #00bec7;
+            --brand-light-cyan: #d2f0f0;
+            --brand-darker-blue: #2e4d6b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--brand-light-cyan); /* Changed background color */
+            color: var(--brand-darker-blue); /* Changed text color for contrast */
+            transition: background-color 0.5s ease;
+            padding-top: 10px; /* Reduced top padding */
+            padding-bottom: 10px; /* Reduced bottom padding */
+        }
+        
+        .slide-card {
+            background-color: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+            max-width: 900px;
+        }
+
+        .slide-content h2 {
+            color: var(--brand-darker-blue);
+        }
+
+        .nav-dot {
+            width: 1.5rem;
+            height: 1.5rem;
+            background-color: var(--brand-gray);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem; /* text-sm */
+        }
+
+        .nav-dot.active {
+            background-color: var(--brand-pink);
+            transform: scale(1.2);
+            box-shadow: 0 0 0 4px rgba(231, 37, 130, 0.5);
+        }
+
+        #next-button {
+            background-color: var(--brand-cyan);
+            color: white;
+            border-radius: 9999px; /* A very high value to make it perfectly round */
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.2s ease-in-out, background-color 0.2s ease;
+        }
+
+        #next-button:hover {
+            background-color: #009aa0;
+            transform: scale(1.05);
+        }
+
+        #next-button:active {
+            transform: scale(0.95);
+        }
+
+        .slide-transition {
+            animation: slideIn 0.8s ease-in-out forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 relative">
+    <!-- The "Generative AI" heading has been removed as requested -->
+
+    <!-- Main Content Area with reduced padding -->
+    <div class="relative w-full max-w-5xl flex flex-col items-center justify-center py-4 md:py-8">
+        
+        <!-- Dynamic Slide Container -->
+        <div id="slide-container" class="w-full flex justify-center">
+            <!-- Initial slide will be injected here by JS -->
+        </div>
+
+        <!-- Navigation Dots -->
+        <div id="nav-dots" class="flex space-x-4 mt-4 md:mt-4">
+            <div class="nav-dot flex items-center justify-center" data-index="0">1</div>
+            <div class="nav-dot flex items-center justify-center" data-index="1">2</div>
+            <div class="nav-dot flex items-center justify-center" data-index="2">3</div>
+        </div>
+        
+        <!-- Next Button -->
+        <button id="next-button" class="mt-4 px-8 py-3 text-lg font-semibold uppercase tracking-wide">
+            Next
+        </button>
+    </div>
+
+    <script>
+        // Data for the slides
+        const slides = [
+            {
+                id: 'slide-1',
+                heading: 'Helping with daily tasks',
+                content: 'Generative AI is increasingly helping us with daily tasks by augmenting our abilities rather than replacing them. From intelligent email filtering that prioritises what matters to you, to smart assistants that help organise your calendar and set reminders without you lifting a finger, these tools streamline routine activities.',
+                image: 'https://placehold.co/400x400/d2f0f0/1f2a52?text=Helping+with+daily+tasks', // Placeholder URL
+                imageSrc: 'Helping with daily tasks.png' // Assumed to be in a user's GitHub
+            },
+            {
+                id: 'slide-2',
+                heading: 'Enhancing Productivity',
+                content: 'AI can assist with drafting communications, summarising long documents, and even offering personalised learning paths, all while aiming to reduce cognitive load and enhance your productivity, allowing you to focus on more complex and creative endeavours.',
+                image: 'https://placehold.co/400x400/d2f0f0/1f2a52?text=Enhancing+productivity', // Placeholder URL
+                imageSrc: 'Enhancing productivity.png' // Assumed to be in a user's GitHub
+            },
+            {
+                id: 'slide-3',
+                heading: 'Adding the human touch',
+                content: 'Furthermore, for creative tasks, AI can serve as a valuable brainstorming partner, generating diverse ideas or initial drafts for emails, presentations, or even marketing copy, allowing you to refine and add your unique human touch. These applications are designed not to replace your intellect, but to free up mental energy and time for deeper analysis, critical decision-making, and truly innovative work.',
+                image: 'https://placehold.co/400x400/d2f0f0/1f2a52?text=Adding+the+human+touch', // Placeholder URL
+                imageSrc: 'Adding the human touch.png' // Assumed to be in a user's GitHub
+            }
+        ];
+        
+        let currentSlideIndex = 0;
+        
+        const slideContainer = document.getElementById('slide-container');
+        const navDots = document.getElementById('nav-dots');
+        const nextButton = document.getElementById('next-button');
+
+        // Function to render the current slide
+        function renderSlide() {
+            const slide = slides[currentSlideIndex];
+            slideContainer.innerHTML = `
+                <div id="${slide.id}" class="slide-card p-8 md:p-12 lg:p-16 flex flex-col md:flex-row items-center space-y-6 md:space-y-0 md:space-x-12 slide-transition">
+                    <!-- Image container -->
+                    <div class="flex-shrink-0 w-full md:w-1/3 flex justify-center">
+                        <img src="${slide.imageSrc}" onerror="this.src='${slide.image}';" alt="${slide.heading} image" class="w-full h-auto rounded-lg" />
+                    </div>
+                    <!-- Content -->
+                    <div class="slide-content flex-grow md:w-2/3">
+                        <h2 class="text-3xl md:text-4xl font-bold mb-4">${slide.heading}</h2>
+                        <p class="text-lg text-gray-700">${slide.content}</p>
+                    </div>
+                </div>
+            `;
+            updateDots();
+        }
+
+        // Function to update the active navigation dot
+        function updateDots() {
+            Array.from(navDots.children).forEach((dot, index) => {
+                dot.classList.remove('active');
+                if (index === currentSlideIndex) {
+                    dot.classList.add('active');
+                }
+            });
+            // Hide the next button on the last slide and show it on others
+            if (currentSlideIndex === slides.length - 1) {
+                nextButton.style.display = 'none';
+            } else {
+                nextButton.style.display = 'block';
+            }
+        }
+        
+        // Event listener for the "Next" button
+        nextButton.addEventListener('click', () => {
+            currentSlideIndex++;
+            if (currentSlideIndex >= slides.length) {
+                currentSlideIndex = 0; // Loop back to the beginning
+            }
+            renderSlide();
+        });
+
+        // Add click event listeners to the navigation dots
+        navDots.addEventListener('click', (e) => {
+            const dot = e.target.closest('.nav-dot');
+            if (dot) {
+                const index = parseInt(dot.dataset.index, 10);
+                if (index !== currentSlideIndex) {
+                    currentSlideIndex = index;
+                    renderSlide();
+                }
+            }
+        });
+
+        // Initialize the first slide on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSlide();
+        });
+    </script>
+</body>
+</html>
